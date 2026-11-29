@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTraineeProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.controllerCallsign is string && data.controllerCallsign.size() >= 2 && data.controllerCallsign.size() <= 24 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.radarBestScore is int && data.radarBestScore >= 0 && data.radarBestScore <= 1000000 &&
+             data.phraseologyBestScore is int && data.phraseologyBestScore >= 0 && data.phraseologyBestScore <= 1000000 &&
+             data.totalLandedAircraft is int && data.totalLandedAircraft >= 0 && data.totalLandedAircraft <= 1000000 &&
+             data.phraseologyCorrect is int && data.phraseologyCorrect >= 0 && data.phraseologyCorrect <= 1000000 &&
+             data.phraseologyAttempts is int && data.phraseologyAttempts >= 0 && data.phraseologyAttempts <= 1000000 &&
+             data.phraseologyCorrect <= data.phraseologyAttempts &&
+             data.phraseologyDrillsCompleted is list && data.phraseologyDrillsCompleted.size() <= 30 &&
+             (data.phraseologyDrillsCompleted.size() == 0 || data.phraseologyDrillsCompleted[0] is string) &&
+             data.totalSimulationSeconds is int && data.totalSimulationSeconds >= 0 && data.totalSimulationSeconds <= 100000000 &&
+             data.scenariosCompleted is list && data.scenariosCompleted.size() <= 30 &&
+             (data.scenariosCompleted.size() == 0 || data.scenariosCompleted[0] is string);
+    }
+
+    function isValidTrainingSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.moduleType in ['RADAR', 'PHRASEOLOGY', 'SCENARIO'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.score is int && data.score >= 0 && data.score <= 100000 &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             data.aircraftHandled is int && data.aircraftHandled >= 0 && data.aircraftHandled <= 500 &&
+             data.conflictsCount is int && data.conflictsCount >= 0 && data.conflictsCount <= 500 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.controllerCallsign is string && data.controllerCallsign.size() >= 2 && data.controllerCallsign.size() <= 24 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.radarBestScore is int && data.radarBestScore >= 0 && data.radarBestScore <= 1000000 &&
+             data.phraseologyScore is int && data.phraseologyScore >= 0 && data.phraseologyScore <= 1000000 &&
+             data.totalLandedAircraft is int && data.totalLandedAircraft >= 0 && data.totalLandedAircraft <= 1000000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyBestScore',
+                         'totalLandedAircraft', 'phraseologyCorrect', 'phraseologyAttempts',
+                         'phraseologyDrillsCompleted', 'totalSimulationSeconds',
+                         'scenariosCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyBestScore',
+                         'totalLandedAircraft', 'phraseologyCorrect', 'phraseologyAttempts',
+                         'phraseologyDrillsCompleted', 'totalSimulationSeconds',
+                         'scenariosCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidTraineeProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidTraineeProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyBestScore',
+                         'totalLandedAircraft', 'phraseologyCorrect', 'phraseologyAttempts',
+                         'phraseologyDrillsCompleted', 'totalSimulationSeconds',
+                         'scenariosCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'moduleType', 'title', 'score',
+                           'accuracyPercent', 'aircraftHandled', 'conflictsCount',
+                           'durationSeconds', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'moduleType', 'title', 'score',
+                           'accuracyPercent', 'aircraftHandled', 'conflictsCount',
+                           'durationSeconds', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidTrainingSession(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+
+    // Non-PII public leaderboard collection for signed-in trainees
+    match /leaderboard/{userId} {
+      allow get, list: if isSignedIn();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyScore',
+                         'totalLandedAircraft', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyScore',
+                         'totalLandedAircraft', 'updatedAt'
+                       ]) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'controllerCallsign',
+                         'totalXp', 'radarBestScore', 'phraseologyScore',
+                         'totalLandedAircraft', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}

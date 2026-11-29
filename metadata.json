@@ -1,0 +1,6 @@
+{
+  "name": "ATC Türgen",
+  "description": "Awiadispetçerler üçin radar simulyatory, ICAO radigepleşik we uçuş howpsuzlygy okuw türgenleşigi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

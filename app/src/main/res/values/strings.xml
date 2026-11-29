@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">ATC Türgen</string>
+    <string name="nav_dashboard">Baş sahypa</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_phraseology">Radigepleşik</string>
+    <string name="nav_leaderboard">Reýting</string>
+    <string name="nav_profile">Profil</string>
+    <string name="sign_in_google">Google arkaly gir</string>
+    <string name="register_google">Google bilen hasap döret</string>
+    <string name="sign_out">Ulgamdan çyk</string>
+    <string name="auth_subtitle">Mary Halkara Howa Menzili (UTAM) boýunça awiadispetçerler üçin okuw we radar türgenleşik ulgamy</string>
+    <string name="voice_practice_tab">Sesli Türgenleşik</string>
+    <string name="mary_airport_title">Mary Halkara Howa Menzili (UTAM / UMAM)</string>
+    <string name="mic_permission_needed">Sesli ICAO radigepleşik barlagy üçin mikrofon rugsady gerekdir.</string>
+</resources>

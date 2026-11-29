@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "TraineeProfile": {
+      "title": "TraineeProfile",
+      "description": "Air traffic controller trainee profile and cumulative training progress.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the trainee."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Trainee display name."
+        },
+        "controllerCallsign": {
+          "type": "string",
+          "description": "ATC station/controller callsign such as UTAM-TWR."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Cumulative training experience points."
+        },
+        "radarBestScore": {
+          "type": "integer",
+          "description": "Highest score achieved in the live radar simulator."
+        },
+        "phraseologyBestScore": {
+          "type": "integer",
+          "description": "Highest or cumulative score achieved in ICAO phraseology drills."
+        },
+        "totalLandedAircraft": {
+          "type": "integer",
+          "description": "Total aircraft safely cleared for landing."
+        },
+        "phraseologyCorrect": {
+          "type": "integer",
+          "description": "Total correct answers in ICAO phraseology drills."
+        },
+        "phraseologyAttempts": {
+          "type": "integer",
+          "description": "Total attempts in ICAO phraseology drills."
+        },
+        "phraseologyDrillsCompleted": {
+          "type": "array",
+          "description": "Bounded list of completed ICAO phraseology drill IDs."
+        },
+        "totalSimulationSeconds": {
+          "type": "integer",
+          "description": "Cumulative seconds spent in training simulations."
+        },
+        "scenariosCompleted": {
+          "type": "array",
+          "description": "Bounded list of completed tactical and radar scenario IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "controllerCallsign",
+        "totalXp",
+        "radarBestScore",
+        "phraseologyBestScore",
+        "totalLandedAircraft",
+        "phraseologyCorrect",
+        "phraseologyAttempts",
+        "phraseologyDrillsCompleted",
+        "totalSimulationSeconds",
+        "scenariosCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainingSession": {
+      "title": "TrainingSession",
+      "description": "Immutable training log entry recorded after completing a radar, phraseology, or scenario drill.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the trainee."
+        },
+        "moduleType": {
+          "type": "string",
+          "enum": ["RADAR", "PHRASEOLOGY", "SCENARIO"],
+          "description": "Training module category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable drill or scenario title."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Score earned in this session."
+        },
+        "accuracyPercent": {
+          "type": "integer",
+          "description": "Accuracy percentage (0 to 100)."
+        },
+        "aircraftHandled": {
+          "type": "integer",
+          "description": "Number of aircraft or items handled."
+        },
+        "conflictsCount": {
+          "type": "integer",
+          "description": "Number of separation conflicts or errors."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Session duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of session completion (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "moduleType",
+        "title",
+        "score",
+        "accuracyPercent",
+        "aircraftHandled",
+        "conflictsCount",
+        "durationSeconds",
+        "createdAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII competitive leaderboard record for Radar Simulator and ICAO Phraseology scores.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the trainee."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public trainee display name."
+        },
+        "controllerCallsign": {
+          "type": "string",
+          "description": "ATC callsign such as UTAM-TWR."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Cumulative XP for overall ranking."
+        },
+        "radarBestScore": {
+          "type": "integer",
+          "description": "Highest Radar Simulator score."
+        },
+        "phraseologyScore": {
+          "type": "integer",
+          "description": "Cumulative or best ICAO Phraseology score."
+        },
+        "totalLandedAircraft": {
+          "type": "integer",
+          "description": "Total landed aircraft count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last score update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "controllerCallsign",
+        "totalXp",
+        "radarBestScore",
+        "phraseologyScore",
+        "totalLandedAircraft",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TraineeProfile" },
+      "description": "Per-user ATC trainee profile and cumulative statistics."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TrainingSession" },
+      "description": "User-scoped training session logbook entries."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard collection tracking Radar and ICAO Phraseology scores."
+    }
+  }
+}
