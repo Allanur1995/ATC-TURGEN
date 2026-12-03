@@ -59,6 +59,7 @@ const val ROUTE_RADAR = "radar"
 const val ROUTE_PHRASEOLOGY = "phraseology"
 const val ROUTE_SCENARIOS = "scenarios"
 const val ROUTE_MARY_AIRPORT = "mary_airport"
+const val ROUTE_BADGES = "badges"
 const val ROUTE_LEADERBOARD = "leaderboard"
 const val ROUTE_PROFILE = "profile"
 
@@ -223,6 +224,12 @@ fun MainAppScaffold(
                         composable(ROUTE_SCENARIOS) {
                             ScenariosScreen(traineeViewModel = traineeViewModel)
                         }
+                        composable(ROUTE_BADGES) {
+                            BadgesAndMissionsScreen(
+                                traineeViewModel = traineeViewModel,
+                                onNavigateBack = { navController.popBackStack() }
+                            )
+                        }
                         composable(ROUTE_LEADERBOARD) {
                             LeaderboardScreen(
                                 traineeViewModel = traineeViewModel,
@@ -230,7 +237,10 @@ fun MainAppScaffold(
                             )
                         }
                         composable(ROUTE_PROFILE) {
-                            AcademyScreen(traineeViewModel = traineeViewModel)
+                            AcademyScreen(
+                                traineeViewModel = traineeViewModel,
+                                onNavigateToBadges = { navController.navigate(ROUTE_BADGES) }
+                            )
                         }
                     }
                 }

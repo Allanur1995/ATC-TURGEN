@@ -92,7 +92,8 @@ import kotlin.math.sin
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AcademyScreen(
-    traineeViewModel: TraineeViewModel
+    traineeViewModel: TraineeViewModel,
+    onNavigateToBadges: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -221,6 +222,65 @@ fun AcademyScreen(
                     }
                 }
             }
+
+            // Gamification Badges & Daily Missions Navigation Card
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, PhosphorMint.copy(alpha = 0.5f)),
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onNavigateToBadges() }
+                    .testTag("card_navigate_badges")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        color = PhosphorMint.copy(alpha = 0.2f),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Filled.MilitaryTech,
+                                contentDescription = null,
+                                tint = PhosphorMint,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "GAMLIFICATION • BADAÝLAR & GÜNLÜK TABŞYRYKLAR",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PhosphorMint
+                        )
+                        Text(
+                            text = "Baş Dispetçer we Gyssagly Pro Badaýlary",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
+
+            // D3 / Recharts style Progress Trend Chart
+            when (val sState = sessionsState) {
+                is UiState.Success -> {
+                    ProgressChartCard(sessions = sState.data)
+                }
+                else -> {
+                    ProgressChartCard(sessions = emptyList())
+                }
+            }
+
+            // ATC Audio Manager Panel (Radio Static & Cockpit Engine Drone)
+            AtcAudioPanel()
 
             // Extra ATC Tool 1: UTAM Runway 17R/17L Crosswind & Headwind Calculator
             Card(
